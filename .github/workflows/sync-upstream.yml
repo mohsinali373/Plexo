@@ -132,3 +132,60 @@ jobs:
             --body "$PR_BODY" \
             --base main \
             --head "sync/upstream-updates"
+
+      - name: Sync New Upstream Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - << 'EOF'
+          import urllib.request, json, os
+
+          gh_token = os.environ.get('GH_TOKEN')
+          repo = os.environ.get('REPO')
+          headers = {
+              'Authorization': f'Bearer {gh_token}',
+              'Accept': 'application/vnd.github+json',
+              'User-Agent': 'GitHub-Actions-Sync'
+          }
+
+          try:
+              # Fetch upstream releases (latest 15)
+              req_up = urllib.request.Request('https://api.github.com/repos/anmolkapil/plexo/releases?per_page=15', headers={'User-Agent': 'GitHub-Actions-Sync'})
+              with urllib.request.urlopen(req_up) as r:
+                  up_releases = json.loads(r.read().decode())
+
+              # Fetch local releases
+              req_local = urllib.request.Request(f'https://api.github.com/repos/{repo}/releases?per_page=30', headers=headers)
+              with urllib.request.urlopen(req_local) as r:
+                  local_releases = json.loads(r.read().decode())
+
+              local_tags = {r['tag_name'] for r in local_releases}
+
+              # Sort upstream oldest to newest so newest is created last
+              up_sorted = sorted(up_releases, key=lambda x: x['published_at'])
+
+              for rel in up_sorted:
+                  tag = rel['tag_name']
+                  if tag not in local_tags:
+                      print(f"Syncing new release: {tag}")
+                      payload = {
+                          'tag_name': tag,
+                          'target_commitish': 'main',
+                          'name': rel.get('name') or tag,
+                          'body': rel.get('body') or '',
+                          'draft': False,
+                          'prerelease': rel.get('prerelease', False)
+                      }
+                      data = json.dumps(payload).encode()
+                      req = urllib.request.Request(f'https://api.github.com/repos/{repo}/releases', data=data, headers=headers, method='POST')
+                      try:
+                          with urllib.request.urlopen(req) as resp:
+                              print(f"Successfully created release {tag}!")
+                      except Exception as e:
+                          print(f"Error creating release {tag}: {e}")
+                  else:
+                      print(f"Release {tag} already present locally.")
+          except Exception as err:
+              print(f"Release sync step encountered an issue: {err}")
+          EOF
