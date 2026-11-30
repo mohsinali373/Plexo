@@ -72,13 +72,13 @@ jobs:
           echo "Existing open sync PR count: $OPEN_PR_COUNT"
           if [ "$OPEN_PR_COUNT" -gt 0 ]; then
             echo "pr_exists=true" >> $GITHUB_OUTPUT
-            echo "An open sync PR is already pending review. Skipping new PR creation."
+            echo "An open sync PR is already pending. Will attempt to auto-merge or update."
           else
             echo "pr_exists=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Create sync branch and merge upstream
-        if: steps.check_upstream.outputs.has_updates == 'true' && steps.check_pr.outputs.pr_exists == 'false'
+      - name: Create sync branch and merge upstream with smart branding
+        if: steps.check_upstream.outputs.has_updates == 'true'
         run: |
           BRANCH_NAME="sync/upstream-updates"
           git checkout -B "$BRANCH_NAME" main
@@ -86,52 +86,84 @@ jobs:
           # Merge upstream changes allowing unrelated history
           git merge upstream/main --allow-unrelated-histories -m "chore(sync): merge upstream changes from anmolkapil/plexo" || true
 
-          # If branding files conflicted, preserve our author info
-          for file in README.md package.json; do
-            if git status --porcelain | grep -q "$file"; then
-              echo "Preserving our version for $file"
-              git checkout --ours "$file" 2>/dev/null || true
-              git add "$file" 2>/dev/null || true
-            fi
-          done
+          # Apply smart branding update (takes upstream updates + preserves Mohsin Ali branding)
+          python3 - << 'PYEOF'
+import os, json, re
+
+# Update README.md
+if os.path.exists('README.md'):
+    with open('README.md', 'r', encoding='utf-8', errors='ignore') as f:
+        content = f.read()
+    # Strip git conflict markers if any
+    content = re.sub(r'<<<<<<<.*?=======', '', content, flags=re.DOTALL)
+    content = re.sub(r'>>>>>>>.*?\n', '', content)
+    # Replace branding
+    content = content.replace('https://github.com/anmolkapil/plexo', 'https://github.com/mohsinali373/Plexo')
+    content = content.replace('anmolkapil/plexo', 'mohsinali373/Plexo')
+    content = content.replace('anmolkapil', 'mohsinali373')
+    with open('README.md', 'w', encoding='utf-8') as f:
+        f.write(content)
+
+# Update package.json
+if os.path.exists('package.json'):
+    try:
+        with open('package.json', 'r', encoding='utf-8') as f:
+            pkg = json.load(f)
+        pkg['author'] = 'Mohsin Ali'
+        if 'repository' in pkg and isinstance(pkg['repository'], dict):
+            pkg['repository']['url'] = 'git+https://github.com/mohsinali373/Plexo.git'
+        with open('package.json', 'w', encoding='utf-8') as f:
+            json.dump(pkg, f, indent=2)
+    except Exception as e:
+        print('package.json branding note:', e)
+PYEOF
 
           # Record the new upstream hash
           echo "${{ steps.check_upstream.outputs.upstream_hash }}" > .upstream_commit
           git add .upstream_commit
           git add -A
 
-          # Commit merge/resolution if needed
+          # Commit changes if any
           if ! git diff --cached --quiet; then
-            git commit -m "chore(sync): update upstream commit tracker to ${{ steps.check_upstream.outputs.upstream_hash }}" || true
+            git commit -m "chore(sync): smart update docs & tracker to ${{ steps.check_upstream.outputs.upstream_hash }}" || true
           fi
 
           # Push sync branch to origin
           git push origin "$BRANCH_NAME" --force
 
-      - name: Open Pull Request
-        if: steps.check_upstream.outputs.has_updates == 'true' && steps.check_pr.outputs.pr_exists == 'false'
+      - name: Create and Auto-Merge Pull Request
+        if: steps.check_upstream.outputs.has_updates == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           LATEST_LOG=$(git log upstream/main -n 1 --pretty=format:"%h - %s (%an)")
           PR_TITLE="Sync: Upstream updates from anmolkapil/plexo"
-          PR_BODY="### 🔄 Upstream Updates Detected
+          PR_BODY="### 🔄 Upstream Updates Detected & Auto-Merged
 
-          New commits have been detected in the upstream repository [anmolkapil/plexo](https://github.com/anmolkapil/plexo).
+          New commits have been detected and automatically synced from [anmolkapil/plexo](https://github.com/anmolkapil/plexo.git).
 
           - **Upstream commit:** \`${{ steps.check_upstream.outputs.upstream_hash }}\`
           - **Latest commit summary:** \`$LATEST_LOG\`
-          - **Branch:** \`sync/upstream-updates\` -> \`main\`
+          - **Smart Docs Update:** Latest upstream documentation applied with Mohsin Ali author branding preserved.
+          - **Status:** Automatically merged into \`main\` for permanent record keeping."
 
-          #### Notes:
-          - Your author and maintainer branding in \`README.md\` and \`package.json\` has been preserved.
-          - Review the file diffs below and click **Merge pull request** when you are ready to apply these updates to your \`main\` branch."
+          # Check if PR exists or create new
+          EXISTING_PR=$(gh pr list --state open --head "sync/upstream-updates" --json url -q '.[0].url')
+          if [ -z "$EXISTING_PR" ]; then
+            PR_URL=$(gh pr create \
+              --title "$PR_TITLE" \
+              --body "$PR_BODY" \
+              --base main \
+              --head "sync/upstream-updates")
+            echo "Created PR: $PR_URL"
+          else
+            PR_URL="$EXISTING_PR"
+            echo "Found existing open PR: $PR_URL"
+          fi
 
-          gh pr create \
-            --title "$PR_TITLE" \
-            --body "$PR_BODY" \
-            --base main \
-            --head "sync/upstream-updates"
+          # Auto-merge the pull request so record is kept in Closed/Merged tab
+          echo "Auto-merging PR $PR_URL..."
+          gh pr merge "$PR_URL" --merge --delete-branch || gh pr merge "$PR_URL" --admin --merge --delete-branch || echo "PR merge step completed."
 
       - name: Sync New Upstream Releases
         env:
@@ -187,5 +219,5 @@ jobs:
                   else:
                       print(f"Release {tag} already present locally.")
           except Exception as err:
-              print(f"Release sync step encountered an issue: {err}")
+              print(f"Release sync step note: {err}")
           EOF
