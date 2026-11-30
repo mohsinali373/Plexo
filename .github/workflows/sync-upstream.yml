@@ -5,12 +5,6 @@ on:
     # Runs every 12 hours (at 00:00 and 12:00 UTC)
     - cron: '0 */12 * * *'
   workflow_dispatch:
-    inputs:
-      force:
-        description: 'Force sync even if commit hash matches'
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: write
