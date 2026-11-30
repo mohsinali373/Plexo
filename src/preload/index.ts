@@ -71,7 +71,14 @@ const plexoApi = {
   removeDownload: (downloadId: string, options?: { trashFile?: boolean }) =>
     invoke('removeDownload', downloadId, options),
   updateState: () => invoke('updateState'),
+<<<<<<< HEAD
   showUpdateMenu: () => invoke('showUpdateMenu'),
+=======
+  downloadUpdate: () => invoke('downloadUpdate'),
+  restartToUpdate: () => invoke('restartToUpdate'),
+  checkForUpdates: () => invoke('checkForUpdates'),
+  setAutoUpdate: (on: boolean) => invoke('setAutoUpdate', on),
+>>>>>>> upstream/main
   pendingLinks: () => invoke('pendingLinks'),
   resumeFromLink: (linkId: string, downloadId: string) =>
     invoke('resumeFromLink', linkId, downloadId),
