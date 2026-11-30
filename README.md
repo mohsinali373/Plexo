@@ -4,7 +4,6 @@
 
 <h1 align="center">Plexo</h1>
 
-<p align="center"><strong>Maintained by <a href="https://github.com/mohsinali373">Mohsin Ali</a></strong></p>
 
 <p align="center">
   Download files and torrents faster by combining all your internet connections.<br>
@@ -20,6 +19,7 @@
 </p>
 
 <p align="center">
+
   <a href="https://github.com/mohsinali373/Plexo/releases/latest"><img src="https://img.shields.io/github/v/release/mohsinali373/Plexo?label=release" alt="Latest release"></a>
   <a href="https://github.com/mohsinali373/Plexo/releases"><img src="https://img.shields.io/github/downloads/mohsinali373/Plexo/total" alt="Downloads"></a>
   <a href="https://github.com/mohsinali373/Plexo/actions/workflows/ci.yml"><img src="https://github.com/mohsinali373/Plexo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
@@ -36,9 +36,9 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/240800?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-240800" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/240800/daily?language=TypeScript" alt="anmolkapil%2Fplexo | Trendshift" width="250" height="55"/></a>
-  <a href="https://trendshift.io/repositories/240800?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-240800" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/240800/daily" alt="anmolkapil%2Fplexo | Trendshift" width="250" height="55"/></a>
-  <a href="https://trendshift.io/repositories/240800?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-240800" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/240800/weekly?language=TypeScript" alt="anmolkapil%2Fplexo | Trendshift" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/240800?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-240800" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/240800/daily?language=TypeScript" alt="mohsinali373%2Fplexo | Trendshift" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/240800?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-240800" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/240800/daily" alt="mohsinali373%2Fplexo | Trendshift" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/240800?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-240800" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/240800/weekly?language=TypeScript" alt="mohsinali373%2Fplexo | Trendshift" width="250" height="55"/></a>
 </p>
 
 https://github.com/user-attachments/assets/e57728f4-fb63-441f-839c-174eef954b17
@@ -83,6 +83,7 @@ https://github.com/user-attachments/assets/e57728f4-fb63-441f-839c-174eef954b17
 
 ## Troubleshooting
 
+
 If your problem isn't covered here, [open an issue](https://github.com/mohsinali373/Plexo/issues).
 
 <details>
@@ -120,6 +121,7 @@ Plexo can use any connection your operating system shows as a network adapter.
 <br>
 
 If Windows turns Wi-Fi off when Ethernet is plugged in, open the Group Policy Editor (`gpedit.msc`), go to _Computer Configuration_ › _Administrative Templates_ › _Network_ › _Windows Connection Manager_, and set **Minimize the number of simultaneous connections to the Internet or a Windows domain** to **Disabled**.
+
 
 If both stay connected but one sits idle in Plexo, Windows may be sending its traffic out the other network. Add your setup to [#65](https://github.com/mohsinali373/Plexo/issues/65).
 
@@ -171,6 +173,7 @@ Each network needs its own internet connection to add bandwidth. Plexo combines 
 You need Node.js 22.13 or later and npm 9 or later.
 
 ```bash
+
 git clone https://github.com/mohsinali373/Plexo.git
 cd plexo
 npm ci
@@ -191,6 +194,7 @@ Run platform packaging commands on the corresponding operating system. Local bui
 
 ## Contributing
 
+
 Start with [open issues](https://github.com/mohsinali373/Plexo/issues), or contribute a reproducible bug report, a fix, network compatibility testing or documentation improvements.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, required checks and pull request guidance. For a substantial feature, [open an issue](https://github.com/mohsinali373/Plexo/issues/new) to discuss the approach before implementing it.
@@ -199,11 +203,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, required checks and pull reque
 
 Special thanks to [Dhananjay Bhosale](https://github.com/DhananjayBhosale) for code signing and notarizing the macOS app.
 
-## Desktop app privacy
-
-Plexo 1.0 asks about error reporting the first time you open it, including after an upgrade. The switch starts on. Continue saves your choice. You can turn reporting off immediately in **Settings → Privacy**, or start Plexo with `DO_NOT_TRACK=1`.
-
-Configured releases send error reports to Sentry. A report includes the app version, OS and architecture, the affected operation and process, a failure category, and the event time. For unexpected bugs it can include positions in Plexo’s own code. Sentry receives the network connection and Plexo disables IP address inference. Download links, filenames, local paths, cookies, sign-in details and download contents stay out of reports. Plexo also excludes usage statistics, sessions, screenshots and native crash dumps. Failed sends are discarded. An empty local file lets Plexo recognize an interrupted run on the next launch when reporting is still enabled.
 
 ## License
 
