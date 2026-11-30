@@ -1,4 +1,4 @@
-name: Sync Upstream (Automated PR)
+name: Sync Upstream (Automated Sync)
 
 on:
   schedule:
@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   sync:
@@ -62,17 +61,13 @@ jobs:
             echo "has_updates=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Create sync branch and merge upstream
+      - name: Sync and push to main with smart branding
         if: steps.check_upstream.outputs.has_updates == 'true'
         run: |
-          BRANCH_NAME="sync/upstream-updates"
-          git checkout -B "$BRANCH_NAME" main
-
           # Merge upstream changes allowing unrelated history
           git merge upstream/main --allow-unrelated-histories -m "chore(sync): merge upstream changes from anmolkapil/plexo" || true
 
-          # Keep our workflows folder untouched so GitHub never blocks the push
-          # Remove any other workflow files brought by upstream so GitHub never blocks the push
+          # Remove any other workflow files brought by upstream
           find .github/workflows/ -type f ! -name "sync-upstream.yml" -exec git rm -f {} + 2>/dev/null || true
           find .github/workflows/ -type f ! -name "sync-upstream.yml" -exec rm -f {} + 2>/dev/null || true
 
@@ -86,43 +81,11 @@ jobs:
 
           # Commit changes if any
           if ! git diff --cached --quiet; then
-            git commit -m "chore(sync): smart update docs & tracker to ${{ steps.check_upstream.outputs.upstream_hash }}" || true
+            git commit -m "chore(sync): [Auto-Sync] smart update docs & tracker to ${{ steps.check_upstream.outputs.upstream_hash }}" || true
           fi
 
-          # Push sync branch to origin
-          git push origin "$BRANCH_NAME" --force
-
-      - name: Create and Auto-Merge Pull Request
-        if: steps.check_upstream.outputs.has_updates == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          LATEST_LOG=$(git log upstream/main -n 1 --pretty=format:"%h - %s (%an)")
-          PR_TITLE="Sync: Upstream updates from anmolkapil/plexo"
-          PR_BODY="### 🔄 Upstream Updates Detected & Auto-Merged
-
-          New commits have been detected and automatically synced from [anmolkapil/plexo](https://github.com/anmolkapil/plexo.git).
-
-          - **Upstream commit:** \`${{ steps.check_upstream.outputs.upstream_hash }}\`
-          - **Latest commit summary:** \`$LATEST_LOG\`
-          - **Smart Docs Update:** Latest upstream documentation applied with Mohsin Ali author branding preserved.
-          - **Status:** Automatically merged into \`main\` for permanent record keeping."
-
-          EXISTING_PR=$(gh pr list --state open --head "sync/upstream-updates" --json url -q '.[0].url')
-          if [ -z "$EXISTING_PR" ]; then
-            PR_URL=$(gh pr create \
-              --title "$PR_TITLE" \
-              --body "$PR_BODY" \
-              --base main \
-              --head "sync/upstream-updates")
-            echo "Created PR: $PR_URL"
-          else
-            PR_URL="$EXISTING_PR"
-            echo "Found existing open PR: $PR_URL"
-          fi
-
-          echo "Auto-merging PR $PR_URL..."
-          gh pr merge "$PR_URL" --merge --delete-branch || gh pr merge "$PR_URL" --admin --merge --delete-branch || echo "PR merge step completed."
+          # Push directly to main
+          git push origin main
 
       - name: Sync New Upstream Releases
         env:
