@@ -591,7 +591,13 @@ export interface AppSettings {
   slowModeSpeed?: number
   /** How speeds are shown everywhere; sizes stay in bytes either way. */
   speedUnit?: SpeedUnit
+  /** Active UI language code (BCP-47, matching `src/locales/<code>.json`). */
+  language?: string
   browserExtensionUsed?: boolean
+  /** Whether Plexo launches automatically on system startup. */
+  openAtLogin?: boolean
+  /** Whether Plexo starts minimized to the system tray. */
+  startMinimized?: boolean
 }
 
 /** bytes: MB/s. bits: Mbps, as internet plans and speed tests count them. */
@@ -618,12 +624,15 @@ export interface InitialState {
   slowMode: boolean
   slowModeSpeed: number
   speedUnit: SpeedUnit
+  language: string
   /** The last folder picked, if it still exists — otherwise the renderer uses downloadsDir. */
   destinationDir?: string
   defaultDestinationDir?: string
   /** This computer has no keychain to seal a proxy's password with: one typed is kept only until
    * Plexo quits (see main/settings.ts). */
   noKeychain?: boolean
+  openAtLogin?: boolean
+  startMinimized?: boolean
 }
 
 interface StartDownloadRequestBase {
