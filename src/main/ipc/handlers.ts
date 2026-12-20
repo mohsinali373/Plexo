@@ -225,6 +225,7 @@ export function registerIpcHandlers(
         language: await loadLanguage(),
         destinationDir: destinationExists ? effectiveDir : undefined,
         defaultDestinationDir: settings.defaultDestinationDir,
+        categorizeDownloads: settings.categorizeDownloads,
         ...(!canSealPasswords() && { noKeychain: true }),
         ...autostart.state(settings)
       } satisfies InitialState
