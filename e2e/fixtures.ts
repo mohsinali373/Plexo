@@ -46,8 +46,6 @@ export function expectNzb(state: DownloadState): NzbDownloadState {
   return state
 }
 
-<<<<<<< HEAD
-=======
 /** Pages through the first-run welcome from wherever it is, keeping the reporting choice shown. */
 export async function finishWelcome(page: Page): Promise<void> {
   const welcome = page.getByRole('dialog')
@@ -57,7 +55,6 @@ export async function finishWelcome(page: Page): Promise<void> {
   await welcome.getByRole('button', { name: 'Start downloading' }).click()
 }
 
->>>>>>> upstream/main
 export const PROJECT_ROOT = resolve(__dirname, '..')
 
 /** Every raw Electron launch needs the same CI sandbox policy. */
@@ -179,18 +176,8 @@ export class PlexoApp {
       this.extraEnv.PLEXO_E2E_MANUAL_WELCOME !== '1' &&
       (await this.page.evaluate(() => window.plexo.initialState.v1ErrorReporting === undefined))
     ) {
-<<<<<<< HEAD
-      await this.page
-        .getByRole('dialog', { name: 'Welcome to Plexo 1.0' })
-        .getByRole('button', { name: 'Continue' })
-        .click()
-      await this.page
-        .getByRole('dialog', { name: 'Welcome to Plexo 1.0' })
-        .waitFor({ state: 'hidden' })
-=======
       await finishWelcome(this.page)
       await this.page.getByRole('dialog').waitFor({ state: 'hidden' })
->>>>>>> upstream/main
     }
     const session: DownloadState[] = []
     const updates: DownloadUpdate[] = []

@@ -6,11 +6,7 @@ import { SourceMap } from 'node:module'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import type { Event } from '@sentry/electron/main'
-<<<<<<< HEAD
-import { BLOCK, LAN_ADDRESS, makeDirs, PlexoApp, PROJECT_ROOT } from './fixtures'
-=======
 import { BLOCK, finishWelcome, LAN_ADDRESS, makeDirs, PlexoApp, PROJECT_ROOT } from './fixtures'
->>>>>>> upstream/main
 import { NewsServer } from './newsServer'
 import { isProbe, Origin } from './origin'
 
@@ -93,11 +89,7 @@ async function privacy(app: PlexoApp): Promise<Locator> {
   await app.page.keyboard.press(process.platform === 'darwin' ? 'Meta+,' : 'Control+,')
   const settings = app.page.getByRole('dialog', { name: 'Settings' })
   await settings.getByRole('button', { name: 'Privacy' }).click()
-<<<<<<< HEAD
-  return settings.getByRole('switch', { name: 'Send error reports to Sentry' })
-=======
   return settings.getByRole('switch', { name: 'Send crash reports' })
->>>>>>> upstream/main
 }
 
 function verifyMaps(event: Event): Promise<void[]> {
@@ -128,29 +120,18 @@ function verifyMaps(event: Event): Promise<void[]> {
 
 test('consent, live opt-out, offline loss, restart and DNT @smoke', async ({ app, sink }) => {
   await app.launch()
-<<<<<<< HEAD
-  const welcome = app.page.getByRole('dialog', { name: 'Welcome to Plexo 1.0' })
-  await expect(welcome.getByRole('switch')).toBeChecked()
-  await welcome.getByText('What’s sent').click()
-  await expect(welcome.getByText(/Unexpected errors can include/)).toBeVisible()
-=======
   const welcome = app.page.getByRole('dialog')
   await welcome.getByRole('button', { name: 'Next' }).click()
   await expect(welcome.getByRole('switch')).toBeChecked()
   await welcome.getByText('What’s sent').click()
   await expect(welcome.getByText(/Your links, files or downloads/)).toBeVisible()
->>>>>>> upstream/main
   const refused = (): Promise<void> =>
     expect(
       app.api.probeUrl('http://127.0.0.1:' + sink.port + '/private-link-canary')
     ).rejects.toThrow('403')
   await refused()
   await welcome.getByRole('switch').click()
-<<<<<<< HEAD
-  await welcome.getByRole('button', { name: 'Continue' }).click()
-=======
   await finishWelcome(app.page)
->>>>>>> upstream/main
   await welcome.waitFor({ state: 'hidden' })
   await refused()
   await app.relaunch()
@@ -200,11 +181,7 @@ test('upgrade and main, renderer and child failures emit only allowlisted envelo
     JSON.stringify({ speedUnit: 'bits' })
   )
   await app.launch()
-<<<<<<< HEAD
-  await app.page.getByRole('button', { name: 'Continue' }).click()
-=======
   await finishWelcome(app.page)
->>>>>>> upstream/main
   await expect(app.page.getByRole('dialog')).toHaveCount(0)
   expect(
     JSON.parse(await readFile(join(app.dirs.userData, 'app-settings.json'), 'utf8'))
@@ -279,11 +256,7 @@ test('a refused adapter reports once while another finishes the download @smoke'
   const origin = await new Origin({ size: 24 * BLOCK, bytesPerSecond: 256 * 1024 }).start()
   try {
     await app.launch()
-<<<<<<< HEAD
-    await app.page.getByRole('button', { name: 'Continue' }).click()
-=======
     await finishWelcome(app.page)
->>>>>>> upstream/main
     await expect(app.page.getByRole('dialog')).toHaveCount(0)
     origin.setRule(({ range, from }) =>
       !isProbe(range) && from === '127.0.0.1' ? { status: 403 } : 'ok'
@@ -307,11 +280,7 @@ test('abrupt main exit is reported only on the next consenting launch @smoke', a
   sink
 }) => {
   await app.launch()
-<<<<<<< HEAD
-  await app.page.getByRole('button', { name: 'Continue' }).click()
-=======
   await finishWelcome(app.page)
->>>>>>> upstream/main
   await expect(app.page.getByRole('dialog')).toHaveCount(0)
   await app.kill()
   await app.launch()
@@ -331,11 +300,7 @@ test('main exceptions, updater errors and no-space setup failures use the same p
   sink
 }) => {
   await app.launch()
-<<<<<<< HEAD
-  await app.page.getByRole('button', { name: 'Continue' }).click()
-=======
   await finishWelcome(app.page)
->>>>>>> upstream/main
   await expect(app.page.getByRole('dialog')).toHaveCount(0)
   await app.electronApp.evaluate(({ app, dialog }, secret) => {
     // Keep the native fatal-error dialog from blocking the hidden test window.
@@ -391,11 +356,7 @@ for (const step of ['repair', 'unpack'] as const) {
     }).start()
     try {
       await app.launch()
-<<<<<<< HEAD
-      await app.page.getByRole('button', { name: 'Continue' }).click()
-=======
       await finishWelcome(app.page)
->>>>>>> upstream/main
       await expect(app.page.getByRole('dialog')).toHaveCount(0)
       await app.api.saveUsenetServer({
         host: '127.0.0.1',
@@ -426,11 +387,7 @@ test('failure publishing a completed file preserves the original error and UI ou
   const origin = await new Origin({ size: BLOCK }).start()
   try {
     await app.launch()
-<<<<<<< HEAD
-    await app.page.getByRole('button', { name: 'Continue' }).click()
-=======
     await finishWelcome(app.page)
->>>>>>> upstream/main
     await expect(app.page.getByRole('dialog')).toHaveCount(0)
     await app.electronApp.evaluate((_electron, message) => {
       const fs = process.getBuiltinModule('node:fs/promises')
@@ -452,27 +409,16 @@ test('failure publishing a completed file preserves the original error and UI ou
   }
 })
 
-<<<<<<< HEAD
-test('Continue with Do Not Track saves the displayed off choice; unconfigured builds keep the bridge closed', async ({
-=======
 test('Finishing the welcome with Do Not Track saves the displayed off choice; unconfigured builds keep the bridge closed', async ({
->>>>>>> upstream/main
   app,
   sink
 }) => {
   await app.launch({ DO_NOT_TRACK: '1' })
-<<<<<<< HEAD
-  const toggle = app.page.getByRole('switch', { name: 'Send error reports to Sentry' })
-  await expect(toggle).toBeDisabled()
-  await expect(toggle).not.toBeChecked()
-  await app.page.getByRole('button', { name: 'Continue' }).click()
-=======
   await app.page.getByRole('button', { name: 'Next' }).click()
   const toggle = app.page.getByRole('switch', { name: 'Send crash reports' })
   await expect(toggle).toBeDisabled()
   await expect(toggle).not.toBeChecked()
   await finishWelcome(app.page)
->>>>>>> upstream/main
   await expect(app.page.getByRole('dialog')).toHaveCount(0)
   await app.relaunch({ DO_NOT_TRACK: '0', PLEXO_E2E_SENTRY_PORT: 'invalid-host:9000' })
   expect(await app.page.evaluate(() => window.plexo.initialState)).toMatchObject({
