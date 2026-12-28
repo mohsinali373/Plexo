@@ -36,6 +36,18 @@ jobs:
           git remote add upstream https://github.com/anmolkapil/plexo.git || git remote set-url upstream https://github.com/anmolkapil/plexo.git
           git fetch upstream main
 
+      - name: Validate current source
+        run: |
+          python3 -m json.tool package.json > /dev/null
+          python3 -m json.tool package-lock.json > /dev/null
+          if git grep -nI -E '^(<{7}|>{7})( |$)' -- .; then
+            echo "::error::Unresolved conflict markers found."
+            exit 1
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then exit "$status"; fi
+          fi
+
       - name: Check for new commits
         id: check_upstream
         run: |
@@ -65,23 +77,48 @@ jobs:
         if: steps.check_upstream.outputs.has_updates == 'true'
         run: |
           # Merge upstream changes allowing unrelated history
-          git merge upstream/main --allow-unrelated-histories -m "chore(sync): merge upstream changes from anmolkapil/plexo" || true
+          if ! git merge upstream/main --allow-unrelated-histories -m "chore(sync): merge upstream changes from anmolkapil/plexo"; then
+            echo "::error::Upstream merge failed; refusing to stage, update tracker, or push."
+            git merge --abort || true
+            exit 1
+          fi
 
           # Remove any other workflow files brought by upstream
           find .github/workflows/ -type f ! -name "sync-upstream.yml" -exec git rm -f {} + 2>/dev/null || true
           find .github/workflows/ -type f ! -name "sync-upstream.yml" -exec rm -f {} + 2>/dev/null || true
 
-          # Apply smart branding update (latest docs + Mohsin Ali branding)
-          echo "aW1wb3J0IG9zLCBqc29uLCByZQoKaWYgb3MucGF0aC5leGlzdHMoJ1JFQURNRS5tZCcpOgogICAgd2l0aCBvcGVuKCdSRUFETUUubWQnLCAncicsIGVuY29kaW5nPSd1dGYtOCcsIGVycm9ycz0naWdub3JlJykgYXMgZjoKICAgICAgICBjb250ZW50ID0gZi5yZWFkKCkKICAgIGNvbnRlbnQgPSByZS5zdWIocic8PDw8PDw8Lio/PT09PT09PScsICcnLCBjb250ZW50LCBmbGFncz1yZS5ET1RBTEwpCiAgICBjb250ZW50ID0gcmUuc3ViKHInPj4+Pj4+Pi4qP1xuJywgJycsIGNvbnRlbnQpCiAgICBjb250ZW50ID0gY29udGVudC5yZXBsYWNlKCdodHRwczovL2dpdGh1Yi5jb20vYW5tb2xrYXBpbC9wbGV4bycsICdodHRwczovL2dpdGh1Yi5jb20vbW9oc2luYWxpMzczL1BsZXhvJykKICAgIGNvbnRlbnQgPSBjb250ZW50LnJlcGxhY2UoJ2FubW9sa2FwaWwvcGxleG8nLCAnbW9oc2luYWxpMzczL1BsZXhvJykKICAgIGNvbnRlbnQgPSBjb250ZW50LnJlcGxhY2UoJ2FubW9sa2FwaWwnLCAnbW9oc2luYWxpMzczJykKICAgIHdpdGggb3BlbignUkVBRE1FLm1kJywgJ3cnLCBlbmNvZGluZz0ndXRmLTgnKSBhcyBmOgogICAgICAgIGYud3JpdGUoY29udGVudCkKCmlmIG9zLnBhdGguZXhpc3RzKCdwYWNrYWdlLmpzb24nKToKICAgIHRyeToKICAgICAgICB3aXRoIG9wZW4oJ3BhY2thZ2UuanNvbicsICdyJywgZW5jb2Rpbmc9J3V0Zi04JykgYXMgZjoKICAgICAgICAgICAgcGtnID0ganNvbi5sb2FkKGYpCiAgICAgICAgcGtnWydhdXRob3InXSA9ICdNb2hzaW4gQWxpJwogICAgICAgIGlmICdyZXBvc2l0b3J5JyBpbiBwa2cgYW5kIGlzaW5zdGFuY2UocGtnWydyZXBvc2l0b3J5J10sIGRpY3QpOgogICAgICAgICAgICBwa2dbJ3JlcG9zaXRvcnknXVsndXJsJ10gPSAnZ2l0K2h0dHBzOi8vZ2l0aHViLmNvbS9tb2hzaW5hbGkzNzMvUGxleG8uZ2l0JwogICAgICAgIHdpdGggb3BlbigncGFja2FnZS5qc29uJywgJ3cnLCBlbmNvZGluZz0ndXRmLTgnKSBhcyBmOgogICAgICAgICAgICBqc29uLmR1bXAocGtnLCBmLCBpbmRlbnQ9MikKICAgIGV4Y2VwdCBFeGNlcHRpb24gYXMgZToKICAgICAgICBwcmludCgncGFja2FnZS5qc29uIG5vdGU6JywgZSk=" | base64 -d | python3
+          # Update mirror README links without rewriting package author metadata.
+          python3 - <<'PYTHON'
+          import os
+          if os.path.exists('README.md'):
+              with open('README.md', 'r', encoding='utf-8', errors='ignore') as f:
+                  content = f.read()
+              content = content.replace('https://github.com/anmolkapil/plexo', 'https://github.com/mohsinali373/Plexo')
+              content = content.replace('anmolkapil/plexo', 'mohsinali373/Plexo')
+              content = content.replace('anmolkapil', 'mohsinali373')
+              with open('README.md', 'w', encoding='utf-8') as f:
+                  f.write(content)
+          PYTHON
+
+          python3 -m json.tool package.json > /dev/null
+          python3 -m json.tool package-lock.json > /dev/null
+          if git grep -nI -E '^(<{7}|>{7})( |$)' -- .; then
+            echo "::error::Unresolved conflict markers found."
+            exit 1
+          else
+            status=$?
+            if [ "$status" -ne 1 ]; then exit "$status"; fi
+          fi
 
           # Record the new upstream hash
           echo "${{ steps.check_upstream.outputs.upstream_hash }}" > .upstream_commit
           git add .upstream_commit
           git add -A
+          git diff --cached --check
 
           # Commit changes if any
           if ! git diff --cached --quiet; then
-            git commit -m "chore(sync): [Auto-Sync] smart update docs & tracker to ${{ steps.check_upstream.outputs.upstream_hash }}" || true
+            git commit -m "chore(sync): [Auto-Sync] smart update docs & tracker to ${{ steps.check_upstream.outputs.upstream_hash }}"
           fi
 
           # Push directly to main

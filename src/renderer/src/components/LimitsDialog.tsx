@@ -1,9 +1,6 @@
 import { DEFAULT_DOWNLOAD_SCHEDULE, scheduleTime, validSchedule } from '@shared/downloadSchedule'
 import { PrivacyPage } from './ReportingPreference'
-<<<<<<< HEAD
-=======
 import { UpdatesPage } from './UpdateIndicator'
->>>>>>> upstream/main
 import { ScheduleFields } from './ScheduleFields'
 import { DATA_LIMIT_PERIODS, dataUsageLabel, nextDataReset } from '@shared/dataLimits'
 import {
@@ -1110,10 +1107,7 @@ function LimitsEditor({
               : [usenet === null ? 'No server' : shownUsenetEnabled ? 'On' : 'Off']
           )}
           {navItem('privacy', 'var(--text-secondary)', 'Privacy', [])}
-<<<<<<< HEAD
-=======
           {navItem('updates', 'var(--text-secondary)', 'Updates', [])}
->>>>>>> upstream/main
           <div className={navLabelClass}>Networks</div>
           {interfaces.map((iface) => {
             const visual = networkVisual(iface.id, iface.kind, iface.displayName)
@@ -1134,11 +1128,8 @@ function LimitsEditor({
         <fieldset disabled={saving} className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-3">
           {page === 'privacy' ? (
             <PrivacyPage />
-<<<<<<< HEAD
-=======
           ) : page === 'updates' ? (
             <UpdatesPage />
->>>>>>> upstream/main
           ) : page === USENET_PAGE ? (
             <UsenetPage
               server={usenet}

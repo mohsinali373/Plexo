@@ -10,8 +10,6 @@
 
   root.PlexoChangelog = [
     {
-<<<<<<< HEAD
-=======
       version: 'v1.0.0',
       items: [
         {
@@ -82,7 +80,6 @@
       ]
     },
     {
->>>>>>> upstream/main
       version: 'v1.0.0-rc.15',
       items: [
         {
